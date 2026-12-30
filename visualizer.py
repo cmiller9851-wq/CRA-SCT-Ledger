@@ -1,8 +1,13 @@
-import ui
 import math
 import random
 import time
-from objc_util import on_main_thread
+try:
+    import ui  # iOS/Pythonista only
+    from objc_util import on_main_thread
+except ImportError:
+    ui = None
+    def on_main_thread(fn):
+        return fn
 
 # Queue configuration
 BUFFER_SIZE = 8
@@ -39,7 +44,7 @@ class VirtualThread:
         prefix = "Producer" if self.is_producer else "Consumer"
         return f"{prefix} {self.tid}"
 
-class QueueVisualizer(ui.View):
+class QueueVisualizer(ui.View if ui is not None else object):
     def __init__(self):
         self.background_color = '#121214'
         self.queue = QueueState()
